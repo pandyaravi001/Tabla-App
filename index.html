@@ -33,6 +33,7 @@
 
 <section>
  <h2>અવાજ અને તાનપુરો</h2>
+ <label>તબલાનો પ્રકાર (અવાજ)<select id="soundset"></select></label>
  <label>તબલાનો અવાજ<input id="tvol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
  <label>તાનપુરાનો અવાજ<input id="nvol" type="range" min="0" max="1" step="0.01" value="0.5"></label>
  <div class="two">
@@ -40,6 +41,12 @@
   <label>તાનપુરાનો પહેલો તાર<select id="first"><option value="1.5">પંચમ</option><option value="1.3348">મધ્યમ</option><option value="1.8877">નિષાદ</option></select></label>
  </div>
  <button id="tan" class="big">▶ તાનપુરો શરૂ</button>
+</section>
+
+<section>
+ <h2>બધા અવાજ સાંભળો</h2>
+ <p>નીચે scroll કરો અને સાંભળવા માટે બટન દબાવો. ગમે તે સેટ ઉપર "તબલાનો પ્રકાર" માં પસંદ કરો.</p>
+ <div id="library"></div>
 </section>
 
 <section>
@@ -64,6 +71,7 @@
 </details>
 </main>
 <script src="taals.js"></script>
+<script src="sounds.js"></script>
 <script src="audio.js"></script>
 <script src="app.js"></script>
 </body>

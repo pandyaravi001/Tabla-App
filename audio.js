@@ -1,6 +1,6 @@
-// બધા અવાજ Web Audio થી અહીં જ બને છે. samples/ ફોલ્ડરમાં સાચી રેકોર્ડિંગ મૂકો તો તે વપરાશે.
+// તબલા: sounds.js ની રેકોર્ડિંગ અથવા કોડથી બનેલો અવાજ. તાનપુરો: કોડથી.
 const Sound = (() => {
- let ctx, tablaBus, tanBus, buffers = {}, samples = {}, sa = 277.18;
+ let ctx, ready, tablaBus, tanBus, buffers = {}, samples = {}, sa = 277.18;
  const NAMES = ["na","ta","tin","tu","din","ti","ra","ge","ke"];
  // [આવૃત્તિ ગુણક, જોર, decay સેકન્ડ]
  const DAYAN = {
@@ -49,11 +49,14 @@ const Sound = (() => {
   });
   buffers.ke = render(.18, (d,sr) => { noise(d,sr,2,.018,.12); partial(d,sr,base*1.3,.5,.08); });
  }
- async function loadSamples() {
-  if (location.protocol === "file:") return;
-  await Promise.all(NAMES.map(async n => {
-   try { const r = await fetch(`samples/${n}.wav`); if (r.ok) samples[n] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch {}
-  }));
+ // રેકોર્ડ કરેલા સેટ (sounds.js)
+ let set = "synth";
+ async function loadSets() {
+  for (const S of SOUND_SETS) {
+   const out = {};
+   for (const [k, b64] of Object.entries(S.data)) out[k] = await ctx.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer);
+   samples[S.id] = out;
+  }
  }
  function init() {
   if (ctx) { if (ctx.state !== "running") ctx.resume(); return ctx; }
@@ -66,14 +69,20 @@ const Sound = (() => {
   const wet = ctx.createGain(); wet.gain.value = .16; rev.connect(wet); wet.connect(comp);
   tablaBus = ctx.createGain(); tanBus = ctx.createGain();
   for (const bus of [tablaBus, tanBus]) { bus.connect(comp); bus.connect(rev); }
-  build(); loadSamples();
+  build(); ready = loadSets();
   return ctx;
  }
- function hit(name, when, gain) {
-  const s = ctx.createBufferSource(), g = ctx.createGain();
-  s.buffer = samples[name] || buffers[name];
+ function hit(name, when, gain, from = set) {
+  const s = ctx.createBufferSource(), g = ctx.createGain(), real = samples[from]?.[name];
+  s.buffer = real || buffers[name];
   g.gain.value = gain * (.94 + Math.random()*.12);
-  if (!samples[name]) s.playbackRate.value = 1 + (Math.random()-.5)*.004;
+  // જમણા તબલાના ગુંજતા અવાજને પસંદ કરેલા સા સાથે મેળવો
+  let rate = 1;
+  if (real && ["na","ta","tin","tu","din"].includes(name)) {
+   rate = sa / SOUND_SETS.find(x => x.id === from).sa;
+   while (rate > 1.42) rate /= 2; while (rate < .71) rate *= 2;
+  }
+  s.playbackRate.value = rate * (1 + (Math.random()-.5)*.004);
   s.connect(g); g.connect(tablaBus); s.start(when);
  }
  function bol(name, when, gain=1) {
@@ -112,6 +121,8 @@ const Sound = (() => {
  function tanStop() { clearInterval(tanTimer); tanTimer = null; tanSources.forEach(s => { try { s.stop(); } catch {} }); }
  return {
   init, bol, tanStart, tanStop,
+  setSet(id) { set = id; },
+  async preview(name, id) { init(); await ready; hit(name, ctx.currentTime, .9, id); },
   get tanOn() { return !!tanTimer; },
   get ctx() { return ctx; },
   setScale(f) { sa = f; if (ctx) { build(); if (tanTimer) tanStart(); } },

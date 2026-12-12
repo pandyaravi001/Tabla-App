@@ -120,6 +120,24 @@ $("addTaal").onclick = () => {
  stop(); fillTaals(all().length-1);
 };
 $("delTaal").onclick = () => { stop(); custom.splice(+$("taal").value - TAALS.length, 1); store.set("customTaals", custom); fillTaals(); };
+const SETS = [...SOUND_SETS, {id:"synth", name:"કમ્પ્યુટરનો અવાજ"}];
+const STROKES = {na:"ના", ta:"તા", tin:"તીં", tu:"તૂ", din:"દીં", ti:"તિ", ra:"ર", ge:"ગે", ke:"કે"};
+$("soundset").replaceChildren(...SETS.map(s => new Option(s.name, s.id)));
+function useSet(id) {
+ $("soundset").value = id; if (!$("soundset").value) $("soundset").value = id = "set1";
+ Sound.setSet(id); store.set("soundSet", id);
+}
+$("soundset").onchange = e => useSet(e.target.value);
+$("library").replaceChildren(...SETS.map(s => {
+ const box = document.createElement("div"), h = document.createElement("h3"), row = document.createElement("div");
+ h.textContent = s.name; row.className = "row";
+ row.append(...Object.entries(STROKES).map(([k,g]) => {
+  const b = document.createElement("button"); b.textContent = "▶ " + g;
+  b.onclick = () => { Sound.init(); applyVolumes(); Sound.preview(k, s.id); }; return b;
+ }));
+ box.append(h,row); return box;
+}));
+useSet(store.get("soundSet","set1"));
 $("allBols").textContent = Object.keys(BOLS).join(", ");
 fillTaals(); setBpm(+$("bpm").value);
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
