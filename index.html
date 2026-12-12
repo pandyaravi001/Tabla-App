@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a1a12">
+<title>તબલા સાથી</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>તબલા સાથી</h1>
+
+<section>
+ <div class="two">
+  <label>તાલ<select id="taal"></select></label>
+  <label>પ્રકાર<select id="variant"></select></label>
+ </div>
+ <p id="info"></p>
+ <div id="grid"></div>
+ <div id="now"></div>
+ <button id="play" class="big">▶ તબલા શરૂ કરો</button>
+ <label>ઝડપ: <output id="bpmOut">100</output> માત્રા / મિનિટ
+  <span class="speed"><button id="slower" aria-label="ધીમું">−</button><input id="bpm" type="range" min="20" max="400" value="100"><button id="faster" aria-label="ઝડપી">+</button></span></label>
+ <div class="two">
+  <label>લયકારી<select id="lay"><option value="1">ઠાહ (૧ગુણ)</option><option value="2">દુગુન</option><option value="4">ચૌગુન</option></select></label>
+  <label>સમનું જોર<input id="sam" type="range" min="1" max="2.2" step="0.1" value="1.6"></label>
+ </div>
+ <button id="delTaal" hidden>આ મારો તાલ કાઢી નાખો</button>
+</section>
+
+<section>
+ <h2>અવાજ અને તાનપુરો</h2>
+ <label>તબલાનો અવાજ<input id="tvol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+ <label>તાનપુરાનો અવાજ<input id="nvol" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+ <div class="two">
+  <label>સ્વર (સા)<select id="scale"></select></label>
+  <label>તાનપુરાનો પહેલો તાર<select id="first"><option value="1.5">પંચમ</option><option value="1.3348">મધ્યમ</option><option value="1.8877">નિષાદ</option></select></label>
+ </div>
+ <button id="tan" class="big">▶ તાનપુરો શરૂ</button>
+</section>
+
+<section>
+ <h2>જાતે વગાડો</h2>
+ <p>પેડને અડો, અથવા કીબોર્ડની કી દબાવો. ભૂરા પેડ ડાબા (બાયાં) તબલાના છે.</p>
+ <div id="pads"></div>
+</section>
+
+<section>
+ <h2>આ તાલના બોલ</h2>
+ <p>સાંભળવા માટે બોલ પર અડો.</p>
+ <ul id="bolInfo"></ul>
+</section>
+
+<details>
+ <summary>નવો તાલ ઉમેરો</summary>
+ <label>તાલનું નામ<input type="text" id="cName"></label>
+ <label>બોલ<textarea id="cBol" rows="3" placeholder="Dha Dhin Na | Dha Tin Na"></textarea></label>
+ <label>વિભાગની નિશાની<input type="text" id="cMarks" placeholder="X 0"></label>
+ <p>માત્રા વચ્ચે space, વિભાગ વચ્ચે |, એક માત્રામાં બે બોલ માટે ટપકું (Dha.Ge), વિરામ માટે -.<br>ચાલતા બોલ: <span id="allBols"></span></p>
+ <button id="addTaal">તાલ સાચવો</button> <span id="cErr" role="alert"></span>
+</details>
+</main>
+<script src="taals.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
